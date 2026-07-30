@@ -40,7 +40,18 @@ ln -sf "$DOTFILES/X11" "$XDG_CONFIG_HOME/X11"
 #######
 
 mkdir -p "$XDG_CONFIG_HOME/zsh"
+# .zshenv is linked to both locations deliberately.
+#
+# ~/.zshenv is the only one zsh can find on a fresh login, since nothing has set
+# ZDOTDIR yet. But once it has run, ZDOTDIR is exported — and zsh consults
+# $ZDOTDIR/.zshenv, not ~/.zshenv, whenever ZDOTDIR is already set in the
+# environment. With that file absent, every nested zsh (a zsh started inside a
+# zsh, a `zsh -c` in a script, a shell spawned by an editor) skipped .zshenv
+# entirely and ran without the PATH additions, EDITOR, DOTFILES or the $SHELL
+# correction. Nothing failed loudly, because those values are exported and so are
+# usually inherited anyway — it only surfaced where the parent had them wrong.
 ln -sf "$DOTFILES/zsh/.zshenv" "$HOME/.zshenv"
+ln -sf "$DOTFILES/zsh/.zshenv" "$XDG_CONFIG_HOME/zsh/.zshenv"
 ln -sf "$DOTFILES/zsh/.zshrc" "$XDG_CONFIG_HOME/zsh/.zshrc"
 ln -sf "$DOTFILES/zsh/aliases" "$XDG_CONFIG_HOME/zsh/aliases"
 

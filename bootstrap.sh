@@ -9,6 +9,10 @@
 #   ./bootstrap.sh --with-tools   # also install the full DevOps toolchain
 #   ./bootstrap.sh --skip-shell   # do not change the default login shell
 #
+# The last step runs doctor.sh, which verifies the result. Run doctor.sh on its
+# own whenever a machine misbehaves — it reports the failures that are otherwise
+# silent (substituted font, stale $SHELL, missing terminfo).
+#
 # It uses sudo (for apt and vendor installs) and may prompt once for your
 # password, and once more for the login-shell change unless --skip-shell.
 
@@ -32,24 +36,24 @@ done
 
 step() { printf '\n\033[1;35m########  %s  ########\033[0m\n' "$*"; }
 
-# 1. Dependencies the dotfiles need (zsh, nvim, tmux, fzf, ...)
-step "1/4  Installing dotfiles dependencies"
+# 1. Dependencies the dotfiles need (zsh, nvim, tmux, fzf, fonts, ...)
+step "1/5  Installing dotfiles dependencies"
 bash "$DOTFILES/install-dependencies.sh"
 
 # 2. Optional: the broader DevOps toolchain
 if (( WITH_TOOLS )); then
-    step "2/4  Installing DevOps toolchain"
+    step "2/5  Installing DevOps toolchain"
     bash "$DOTFILES/install-tools.sh"
 else
-    step "2/4  Skipping DevOps toolchain (pass --with-tools to include it)"
+    step "2/5  Skipping DevOps toolchain (pass --with-tools to include it)"
 fi
 
 # 3. Symlink configs, plugin managers, and plugins (nvim + tmux)
-step "3/4  Linking dotfiles and installing plugins"
+step "3/5  Linking dotfiles and installing plugins"
 bash "$DOTFILES/install.sh"
 
 # 4. Make zsh the default login shell
-step "4/4  Setting default shell"
+step "4/5  Setting default shell"
 # Compare against the login shell recorded in /etc/passwd, not $SHELL. $SHELL
 # reports only the shell of the process that invoked this script, so running
 # bootstrap from an interactive zsh made this branch claim success while every
@@ -75,6 +79,14 @@ else
     fi
 fi
 
+# 5. Verify that the machine actually runs what was just installed. Read-only,
+# and deliberately non-fatal: a failed check must not abort a bootstrap whose
+# earlier steps succeeded. Its value is that the silent failures — a substituted
+# font, a stale $SHELL, a missing terminfo entry — are reported here instead of
+# being discovered later as "the terminal is not configured".
+step "5/5  Verifying installation"
+bash "$DOTFILES/doctor.sh" || echo "Review the failures above; the install itself completed."
+
 cat <<'EOF'
 
 ============================================================
@@ -82,7 +94,11 @@ Bootstrap complete.
 
 Final manual steps:
   - Log out and back in (or reboot) so the shell change and the
-    docker group (if --with-tools was used) take effect.
+    docker group (if --with-tools was used) take effect. The desktop
+    session exports the $SHELL it captured at login, so until you do,
+    GUI-launched programs still see the old shell. Alacritty and tmux
+    are unaffected: both pin zsh in their own config.
+  - Run ./doctor.sh at any time to check a machine against this repo.
   - Recreate machine-local client aliases in ~/.config/zsh/aliases.local
     (AWS profiles, cluster contexts, role ARNs — never committed).
     zsh/aliases sources that path and $DOTFILES/zsh/aliases.local, so a

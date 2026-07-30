@@ -47,3 +47,19 @@ for _p in "$HOME/.local/bin" /usr/local/go/bin; do
 done
 unset _p
 export PATH
+
+# Correct a stale $SHELL. If this file is being read then zsh is the running
+# shell, so $SHELL claiming otherwise is always wrong. It happens because a
+# desktop session captures $SHELL once at login: after `chsh -s /usr/bin/zsh`,
+# the session keeps exporting the previous shell until the next full logout, and
+# every program launched from it inherits that stale value. Anything that spawns
+# "$SHELL" — terminal emulators, editors' :terminal, tooling that shells out —
+# then starts bash and loads none of this configuration.
+#
+# Fixing it here repairs the value for every descendant of any zsh, which is the
+# general case. alacritty.toml and tmux.conf additionally pin zsh outright, since
+# those two are launched by the session itself and so have no zsh parent to
+# inherit a corrected value from.
+if [ -n "${commands[zsh]:-}" ] && [ "${SHELL:-}" != "${commands[zsh]}" ]; then
+    export SHELL="${commands[zsh]}"
+fi

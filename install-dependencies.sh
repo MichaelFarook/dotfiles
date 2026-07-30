@@ -19,9 +19,17 @@ sudo apt install -y \
     tmux \
     curl \
     git \
+    unzip \
+    fontconfig \
+    ncurses-term \
     xclip \
     xsel \
     zsh-syntax-highlighting
+
+# unzip and fontconfig are needed by the Nerd Font step below. ncurses-term
+# provides the 'alacritty' terminfo entry: without it Alacritty cannot export
+# TERM=alacritty and downgrades to TERM=xterm-256color, losing the capabilities
+# (undercurl, styled underlines) that the entry describes.
 
 # Alacritty — the config in alacritty/alacritty.toml targets 0.17.x, which is
 # newer than the apt/PPA builds, so install the classic snap. Kept here (not in
@@ -56,6 +64,44 @@ if command -v alacritty &> /dev/null; then
         echo "0.13, so alacritty/alacritty.toml is ignored entirely. Replace this build:"
         echo "  sudo snap install alacritty --classic   # then remove the older one"
     fi
+fi
+
+# JetBrainsMono Nerd Font — the family named in alacritty/alacritty.toml, and the
+# source of the Powerline separators and Nerd glyphs used by the zsh prompt, the
+# tmux status line and vim-airline. This is not cosmetic housekeeping: a missing
+# font family is substituted by fontconfig without any diagnostic, so Alacritty
+# renders in DejaVu Sans Mono with tofu boxes for every glyph and looks entirely
+# unconfigured even though the config parsed and applied correctly.
+#
+# Only the four Mono-variant styles the config references are installed, out of
+# the 98 files in the archive, keeping ~/.local/share/fonts at ~10 MB.
+FONT_DIR="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
+FONT_STYLES=(Regular Bold Italic BoldItalic)
+if fc-list 2>/dev/null | grep -q "JetBrainsMono Nerd Font Mono"; then
+    echo "JetBrainsMono Nerd Font already installed."
+else
+    echo "Installing JetBrainsMono Nerd Font..."
+    font_tmp="$(mktemp -d)"
+    if curl -fsSL -o "$font_tmp/JetBrainsMono.zip" \
+        https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
+    then
+        mkdir -p "$FONT_DIR"
+        for style in "${FONT_STYLES[@]}"; do
+            unzip -qo "$font_tmp/JetBrainsMono.zip" \
+                "JetBrainsMonoNerdFontMono-${style}.ttf" -d "$FONT_DIR"
+        done
+        fc-cache -f "$FONT_DIR" > /dev/null
+        echo "Installed JetBrainsMono Nerd Font to $FONT_DIR."
+    else
+        # The unpatched apt family keeps text legible, but every private-use
+        # glyph in the prompt, status line and airline still renders as tofu.
+        echo "Warning: could not download the Nerd Font from GitHub."
+        echo "Falling back to the apt package, which has no Nerd/Powerline glyphs."
+        sudo apt install -y fonts-jetbrains-mono || true
+        echo "Set font.normal.family to 'JetBrains Mono' in alacritty/alacritty.toml,"
+        echo "or re-run this script once network access is available."
+    fi
+    rm -rf "$font_tmp"
 fi
 
 # fzf — install from Git only. The apt package ships an old binary (0.29) whose
