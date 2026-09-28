@@ -47,7 +47,7 @@ fi
 # Report what actually resolves on PATH, and flag the two failure modes seen in
 # practice: a distro package shadowing the snap, and a version below 0.13, which
 # predates TOML support and therefore ignores alacritty.toml completely — the
-# terminal then looks unconfigured even though install.sh linked the file.
+# terminal then looks unconfigured even though scripts/link.sh linked the file.
 if command -v alacritty &> /dev/null; then
     alacritty_path="$(command -v alacritty)"
     alacritty_ver="$(alacritty --version 2>/dev/null | awk '{print $2}')"

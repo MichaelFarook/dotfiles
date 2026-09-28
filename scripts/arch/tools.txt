@@ -1,0 +1,46 @@
+# DevOps toolchain on Arch Linux, official repos (pacman). Mirrors
+# scripts/ubuntu/install-tools.sh. Read by install-tools.sh.
+# One package per line; '#' starts a comment.
+
+# Build and fetch
+base-devel               # gcc, make, and what makepkg needs
+cmake
+wget
+
+# Editors and utilities
+vim
+jq
+go-yq                    # mikefarah yq; the Arch package named 'yq' is a different tool
+tree
+htop
+ripgrep
+
+# Languages
+python
+python-pip
+python-pipx
+go
+jdk-openjdk
+nvm                      # Node itself is installed through nvm by install-tools.sh
+
+# IaC. Official packages; Ubuntu uses tenv instead (see README).
+terraform
+terragrunt
+
+# Containers and Kubernetes
+docker
+docker-buildx
+docker-compose
+kubectl
+helm
+eksctl
+argocd
+
+# Cloud CLIs (gcloud is AUR-only, see aur.txt)
+aws-cli-v2
+azure-cli
+
+# Misc
+pre-commit
+postgresql-libs          # psql, pg_dump
+valkey                   # redis-cli (Arch replaced redis with valkey)

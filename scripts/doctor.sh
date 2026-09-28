@@ -4,7 +4,7 @@
 # actually runs. Read-only: it changes nothing and never uses sudo.
 #
 # Usage:
-#   ./doctor.sh
+#   scripts/doctor.sh
 #
 # Exit status: 0 when every check passes, 1 when any check fails. Warnings do
 # not affect the exit status.
@@ -18,8 +18,18 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export DOTFILES="${DOTFILES:-$SCRIPT_DIR}"
+export DOTFILES="${DOTFILES:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# Fix hints name the package manager of this machine. On Arch the terminfo
+# entries ship in ncurses (always installed); on Ubuntu in ncurses-term.
+if [ -r /etc/os-release ] && grep -qE '^(ID|ID_LIKE)=.*arch' /etc/os-release; then
+    deps_script="scripts/arch/install-dependencies.sh"
+    terminfo_fix="sudo pacman -S ncurses"
+else
+    deps_script="scripts/ubuntu/install-dependencies.sh"
+    terminfo_fix="sudo apt install ncurses-term"
+fi
 
 fails=0
 warns=0
@@ -47,15 +57,15 @@ check_link() {
             fail "$link resolves to $got, expected $want"
         fi
     elif [ -e "$link" ]; then
-        fail "$link is a regular file, not a symlink into $DOTFILES (run install.sh)"
+        fail "$link is a regular file, not a symlink into $DOTFILES (run ./install.sh --link-only)"
     else
-        fail "$link is missing (run install.sh)"
+        fail "$link is missing (run ./install.sh --link-only)"
     fi
 }
 
 check_link "$HOME/.zshenv"                            "$DOTFILES/zsh/.zshenv"
 # Required in both places: zsh reads ~/.zshenv only while ZDOTDIR is unset, and
-# $ZDOTDIR/.zshenv once it is set. See the comment in install.sh.
+# $ZDOTDIR/.zshenv once it is set. See the comment in scripts/link.sh.
 check_link "$XDG_CONFIG_HOME/zsh/.zshenv"             "$DOTFILES/zsh/.zshenv"
 check_link "$XDG_CONFIG_HOME/zsh/.zshrc"              "$DOTFILES/zsh/.zshrc"
 check_link "$XDG_CONFIG_HOME/zsh/aliases"             "$DOTFILES/zsh/aliases"
@@ -77,7 +87,7 @@ section "Shell"
 # ---------------------------------------------------------------------------
 zsh_path="$(command -v zsh || true)"
 if [ -z "$zsh_path" ]; then
-    fail "zsh is not installed (run install-dependencies.sh)"
+    fail "zsh is not installed (run $deps_script)"
 else
     pass "zsh found at $zsh_path"
 fi
@@ -116,7 +126,7 @@ fi
 section "Alacritty"
 # ---------------------------------------------------------------------------
 if ! command -v alacritty &> /dev/null; then
-    fail "alacritty is not on PATH (run install-dependencies.sh)"
+    fail "alacritty is not on PATH (run $deps_script)"
 else
     alacritty_ver="$(alacritty --version 2>/dev/null | awk '{print $2}')"
     pass "alacritty at $(command -v alacritty) (version ${alacritty_ver:-unknown})"
@@ -156,7 +166,7 @@ else
             warn "fc-match returned nothing for '$font_family'" ;;
         *)
             fail "font '$font_family' is NOT installed; fontconfig substitutes '$font_resolved'"
-            note "Alacritty gives no warning about this. Fix with: ./install-dependencies.sh" ;;
+            note "Alacritty gives no warning about this. Fix with: $deps_script" ;;
     esac
 fi
 
@@ -167,14 +177,14 @@ if infocmp alacritty &> /dev/null; then
     pass "'alacritty' terminfo entry present"
 else
     warn "'alacritty' terminfo entry missing; TERM downgrades to xterm-256color"
-    note "Fix with: sudo apt install ncurses-term"
+    note "Fix with: $terminfo_fix"
 fi
 
 if infocmp tmux-256color &> /dev/null; then
     pass "'tmux-256color' terminfo entry present (required by tmux.conf)"
 else
     warn "'tmux-256color' terminfo entry missing; tmux may fall back to 8 colors"
-    note "Fix with: sudo apt install ncurses-term"
+    note "Fix with: $terminfo_fix"
 fi
 
 # ---------------------------------------------------------------------------

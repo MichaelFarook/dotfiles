@@ -11,16 +11,16 @@
 #     are collected and reported at the end.
 #
 # Usage:
-#   chmod +x install-tools.sh
-#   ./install-tools.sh            # install everything
-#   ./install-tools.sh --list     # only print what would be installed
+#   Normally run by ./install.sh --with-tools. Standalone:
+#   scripts/ubuntu/install-tools.sh          # install everything
+#   scripts/ubuntu/install-tools.sh --list   # only print what would be installed
 #
 # Review before running. It uses sudo and adds vendor apt repositories.
 
 set -uo pipefail
 
 # ----------------------------------------------------------------------------
-# Pinnable versions (override via environment, e.g. NODE_VERSION=20 ./install-tools.sh)
+# Pinnable versions (override via environment, e.g. NODE_VERSION=20 scripts/ubuntu/install-tools.sh)
 # ----------------------------------------------------------------------------
 NODE_VERSION="${NODE_VERSION:-22}"          # installed via nvm
 JAVA_PKG="${JAVA_PKG:-openjdk-17-jdk}"      # was openjdk-11 on the old laptop
@@ -325,7 +325,7 @@ fi
 
 echo
 echo "Post-install reminders:"
-echo "  - Run ./install.sh to symlink the dotfiles."
+echo "  - Run ./install.sh --link-only to symlink the dotfiles."
 echo "  - Set zsh as default shell: chsh -s \$(which zsh)"
 echo "  - Log out/in for the docker group and shell change to apply."
 echo "  - Authenticate the cloud CLIs (aws configure / az login / gcloud init)."
