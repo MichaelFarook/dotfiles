@@ -9,7 +9,6 @@ export DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 ########
 
 mkdir -p "$XDG_CONFIG_HOME/nvim"
-mkdir -p "$XDG_CONFIG_HOME/nvim/undo"
 
 ln -sf "$DOTFILES/nvim/init.vim" "$XDG_CONFIG_HOME/nvim/init.vim"
 
@@ -27,13 +26,6 @@ if command -v nvim &> /dev/null; then
 else
     echo "Warning: nvim not found, skipping plugin installation"
 fi
-
-#########
-# URxvt #
-#########
-
-rm -rf "$XDG_CONFIG_HOME/X11"
-ln -sf "$DOTFILES/X11" "$XDG_CONFIG_HOME/X11"
 
 #######
 # zsh #

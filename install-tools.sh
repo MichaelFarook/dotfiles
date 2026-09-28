@@ -67,7 +67,6 @@ APT_PKGS=(
     zsh tmux vim neovim                        # shells / editors
     jq tree htop                               # utilities
     ripgrep                                    # rg
-    xclip xsel                                 # clipboard (X11)
     python3 python3-pip python3-venv           # Python
     postgresql-client redis-tools              # DB clients (psql, redis-cli)
     ca-certificates gnupg apt-transport-https  # for vendor repos

@@ -5,7 +5,6 @@ This repository contains my personal dotfiles configuration for:
 - **Zsh** - Shell configuration with custom prompt
 - **Tmux** - Terminal multiplexer
 - **Alacritty** - Terminal emulator
-- **X11/URxvt** - X11 resources
 
 ## Quick Start
 
@@ -19,7 +18,7 @@ chmod +x bootstrap.sh && ./bootstrap.sh --with-tools
 
 `bootstrap.sh` runs the whole setup in order:
 
-1. `install-dependencies.sh` — packages the dotfiles need (zsh, neovim, tmux, git, curl, unzip, fontconfig, ncurses-term, xclip/xsel, zsh-syntax-highlighting, Alacritty from the classic snap, JetBrainsMono Nerd Font, and fzf from Git).
+1. `install-dependencies.sh` — packages the dotfiles need (zsh, neovim, tmux, git, curl, unzip, fontconfig, ncurses-term, zsh-syntax-highlighting, Alacritty from the classic snap, JetBrainsMono Nerd Font, and fzf from Git).
 2. `install-tools.sh` — the DevOps toolchain (Terraform/Terragrunt via `tenv`, the AWS/Azure/GCP CLIs, Docker, kubectl, Helm, eksctl, Argo CD, Go, Node via `nvm`, and more). Included only with `--with-tools`.
 3. `install.sh` — symlinks the configs into `~/.config`, installs vim-plug and the Neovim plugins, and installs TPM and the tmux plugins.
 4. Sets zsh as the default login shell.

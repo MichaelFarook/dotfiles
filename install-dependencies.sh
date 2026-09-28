@@ -22,8 +22,6 @@ sudo apt install -y \
     unzip \
     fontconfig \
     ncurses-term \
-    xclip \
-    xsel \
     zsh-syntax-highlighting
 
 # unzip and fontconfig are needed by the Nerd Font step below. ncurses-term

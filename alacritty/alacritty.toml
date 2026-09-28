@@ -54,7 +54,7 @@ family = "JetBrainsMono Nerd Font Mono"
 style = "Bold Italic"
 
 # ---------- Clipboard ----------
-# Copy selection automatically to system clipboard (X11)
+# Copy selection automatically to the system clipboard
 [selection]
 save_to_clipboard = true
 
@@ -65,7 +65,7 @@ bindings = [
   { key = "V", mods = "Control|Shift", action = "Paste" }
 ]
 
-# ---------- Colors (from your URxvt theme) ----------
+# ---------- Colors ----------
 [colors.primary]
 background = "#141c21"
 foreground = "#93a1a1"

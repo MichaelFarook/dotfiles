@@ -29,28 +29,6 @@ setopt PUSHD_SILENT
 # This must be explicit: zsh otherwise infers vi mode from EDITOR/VISUAL=nvim.
 bindkey -e
 
-# VIM settings
-#bindkey -v
-#export KEYTIMEOUT=1
-#
-#if [ -f "$DOTFILES/zsh/external/cursor_mode" ] && [ -s "$DOTFILES/zsh/external/cursor_mode" ]; then
-#    autoload -Uz cursor_mode && cursor_mode
-#fi
-#
-#zmodload zsh/complist
-#bindkey -M menuselect 'h' vi-backward-char
-#bindkey -M menuselect 'k' vi-up-line-or-history
-#bindkey -M menuselect 'l' vi-forward-char
-#bindkey -M menuselect 'j' vi-down-line-or-history
-#
-#autoload -Uz edit-command-line
-#zle -N edit-command-line
-#bindkey -M vicmd v edit-command-line
-
-if [ -f "$DOTFILES/zsh/external/bd.zsh" ]; then
-    source "$DOTFILES/zsh/external/bd.zsh"
-fi
-
 # Scripts zsh
 if [ -f "$DOTFILES/zsh/scripts.sh" ]; then
     source "$DOTFILES/zsh/scripts.sh"
@@ -94,5 +72,3 @@ fi
 export NVM_DIR="$HOME/.config/nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-. "$HOME/.local/share/../bin/env"

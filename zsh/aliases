@@ -39,7 +39,5 @@ unset _aliases_local
 alias openvpn='openvpn3 session-start --config "client.conf"'
 alias spull='git checkout staging && git pull'
 
-export PATH="$HOME/snap/tenv/current/.tenv/bin:$PATH"
-
 alias d='dirs -v'
 for index ({1..9}) alias "$index"="cd +${index}"; unset index
