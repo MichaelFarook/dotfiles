@@ -22,11 +22,18 @@ export DOTFILES="${DOTFILES:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # Fix hints name the package manager of this machine. On Arch the terminfo
-# entries ship in ncurses (always installed); on Ubuntu in ncurses-term.
-if [ -r /etc/os-release ] && grep -qE '^(ID|ID_LIKE)=.*arch' /etc/os-release; then
+# entries ship in ncurses (always installed); on Ubuntu in ncurses-term; on
+# macOS the dependencies script compiles tmux-256color into ~/.terminfo.
+if [ "$(uname -s)" = Darwin ]; then
+    os=macos
+    deps_script="scripts/macos/install-dependencies.sh"
+    terminfo_fix="$deps_script"
+elif [ -r /etc/os-release ] && grep -qE '^(ID|ID_LIKE)=.*arch' /etc/os-release; then
+    os=arch
     deps_script="scripts/arch/install-dependencies.sh"
     terminfo_fix="sudo pacman -S ncurses"
 else
+    os=ubuntu
     deps_script="scripts/ubuntu/install-dependencies.sh"
     terminfo_fix="sudo apt install ncurses-term"
 fi
@@ -70,7 +77,11 @@ check_link "$XDG_CONFIG_HOME/zsh/.zshenv"             "$DOTFILES/zsh/.zshenv"
 check_link "$XDG_CONFIG_HOME/zsh/.zshrc"              "$DOTFILES/zsh/.zshrc"
 check_link "$XDG_CONFIG_HOME/zsh/aliases"             "$DOTFILES/zsh/aliases"
 check_link "$XDG_CONFIG_HOME/zsh/external"            "$DOTFILES/zsh/external"
-check_link "$XDG_CONFIG_HOME/alacritty/alacritty.toml" "$DOTFILES/alacritty/alacritty.toml"
+if [ "$os" = macos ]; then
+    check_link "$XDG_CONFIG_HOME/ghostty/config"       "$DOTFILES/ghostty/config"
+else
+    check_link "$XDG_CONFIG_HOME/alacritty/alacritty.toml" "$DOTFILES/alacritty/alacritty.toml"
+fi
 check_link "$XDG_CONFIG_HOME/tmux/tmux.conf"          "$DOTFILES/tmux/tmux.conf"
 
 # ~/.zshrc is inert while ~/.zshenv sets ZDOTDIR, because zsh then reads
@@ -92,7 +103,12 @@ else
     pass "zsh found at $zsh_path"
 fi
 
-passwd_shell="$(getent passwd "$(id -un)" | cut -d: -f7)"
+# macOS has no getent; its user database answers through dscl.
+if [ "$os" = macos ]; then
+    passwd_shell="$(dscl . -read "/Users/$(id -un)" UserShell 2>/dev/null | awk '{print $2}')"
+else
+    passwd_shell="$(getent passwd "$(id -un)" | cut -d: -f7)"
+fi
 if [ -n "$zsh_path" ] && [ "$passwd_shell" = "$zsh_path" ]; then
     pass "login shell in /etc/passwd is $passwd_shell"
 else
@@ -121,6 +137,35 @@ if command -v systemctl &> /dev/null; then
         note "This is what GUI-launched terminals inherit. Cleared by a full logout."
     fi
 fi
+
+if [ "$os" = macos ]; then
+
+# ---------------------------------------------------------------------------
+section "Ghostty"
+# ---------------------------------------------------------------------------
+# The macOS terminal. Homebrew disabled the Alacritty cask (not notarized).
+if [ -d /Applications/Ghostty.app ] || [ -d "$HOME/Applications/Ghostty.app" ]; then
+    pass "Ghostty.app is installed"
+else
+    fail "Ghostty.app is not installed (run $deps_script)"
+fi
+
+if grep -q '^command *= *' "$DOTFILES/ghostty/config" 2>/dev/null; then
+    pass "ghostty/config pins the shell explicitly (command = ...)"
+else
+    fail "ghostty/config does not pin 'command'; windows will follow \$SHELL"
+fi
+
+# No fontconfig on macOS; the font cask installs the files into ~/Library/Fonts.
+font_family="$(sed -n 's/^font-family *= *"\(.*\)"/\1/p' "$DOTFILES/ghostty/config" 2>/dev/null | head -1)"
+if ls "$HOME/Library/Fonts/"JetBrainsMonoNerdFontMono-Regular.* /Library/Fonts/JetBrainsMonoNerdFontMono-Regular.* &> /dev/null; then
+    pass "font '${font_family:-JetBrainsMono Nerd Font Mono}' is installed"
+else
+    fail "font '${font_family:-JetBrainsMono Nerd Font Mono}' is NOT installed; Ghostty falls back to its built-in font"
+    note "Fix with: $deps_script"
+fi
+
+else
 
 # ---------------------------------------------------------------------------
 section "Alacritty"
@@ -170,14 +215,19 @@ else
     esac
 fi
 
+fi
+
 # ---------------------------------------------------------------------------
 section "Terminfo"
 # ---------------------------------------------------------------------------
-if infocmp alacritty &> /dev/null; then
-    pass "'alacritty' terminfo entry present"
-else
-    warn "'alacritty' terminfo entry missing; TERM downgrades to xterm-256color"
-    note "Fix with: $terminfo_fix"
+# Ghostty ships its own terminfo inside the app bundle; only Alacritty needs one.
+if [ "$os" != macos ]; then
+    if infocmp alacritty &> /dev/null; then
+        pass "'alacritty' terminfo entry present"
+    else
+        warn "'alacritty' terminfo entry missing; TERM downgrades to xterm-256color"
+        note "Fix with: $terminfo_fix"
+    fi
 fi
 
 if infocmp tmux-256color &> /dev/null; then

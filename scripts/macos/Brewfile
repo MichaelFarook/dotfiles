@@ -1,0 +1,27 @@
+# Packages the dotfiles themselves need on macOS. Installed by
+# install-dependencies.sh with `brew bundle`. For the toolchain see
+# Brewfile.tools.
+#
+# zsh is not listed: macOS ships zsh 5.9 at /bin/zsh, which tmux.conf pins.
+# fzf is not listed: it is installed from Git into ~/.fzf, as on Linux.
+
+brew "git"
+brew "neovim"
+brew "python@3.13"              # for the pynvim venv that deoplete needs
+brew "tmux"
+brew "tmux-mem-cpu-load"        # tmux status bar; macOS has no `free`
+brew "zsh-syntax-highlighting"
+brew "ncurses"                  # current infocmp, to add tmux-256color terminfo
+
+# GNU userland. macOS ships BSD sed/grep/find/ls, which differ in small ways
+# (sed -i, grep -P, ls --color). .zshenv puts these first on PATH under their
+# normal names, so commands behave as on Linux.
+brew "coreutils"
+brew "gnu-sed"
+brew "grep"
+brew "findutils"
+
+# Ghostty instead of Alacritty: Homebrew disabled the Alacritty cask on
+# 2026-09-01 because the app is not notarized (fails Gatekeeper).
+cask "ghostty"
+cask "font-jetbrains-mono-nerd-font"

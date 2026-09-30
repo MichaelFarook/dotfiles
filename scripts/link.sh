@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # link.sh — symlink the configs into ~/.config and install the nvim and tmux
-# plugins. Distro-neutral; called by ../install.sh (also via --link-only).
+# plugins. OS-neutral; called by ../install.sh (also via --link-only).
 
 # Set required variables. The repository root is one level above this script.
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -106,6 +106,15 @@ if command -v gsettings &> /dev/null && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] \
 else
     echo "Skipping GNOME terminal integration (needs gsettings, a session D-Bus, and alacritty)."
 fi
+
+###########
+# Ghostty #
+###########
+
+# The macOS terminal (Alacritty's Homebrew cask is disabled). Linked on every
+# OS; the file is inert where Ghostty is not installed.
+mkdir -p "$XDG_CONFIG_HOME/ghostty"
+ln -sf "$DOTFILES/ghostty/config" "$XDG_CONFIG_HOME/ghostty/config"
 
 ########
 # tmux #

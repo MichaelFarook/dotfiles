@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
-# install.sh — one-command setup for these dotfiles on Ubuntu/Debian or Arch
-# Linux. Detects the distribution from /etc/os-release and runs the matching
-# scripts under scripts/<os>/, then the shared link, shell, and verify steps.
+# install.sh — one-command setup for these dotfiles on Ubuntu/Debian, Arch
+# Linux, or macOS. Detects the OS (uname, then /etc/os-release) and runs the
+# matching scripts under scripts/<os>/, then the shared link, shell, and verify
+# steps. Written for bash 3.2, the version macOS ships.
 #
 # Usage:
 #   ./install.sh                # dotfiles + their dependencies
@@ -39,10 +40,13 @@ done
 
 step() { printf '\n\033[1;35m########  %s  ########\033[0m\n' "$*"; }
 
-# Pick the package scripts for this distribution. ID_LIKE covers derivatives
+# Pick the package scripts for this OS. ID_LIKE covers derivatives
 # (Pop!_OS, Mint -> ubuntu/debian; EndeavourOS, Manjaro -> arch).
 detect_os() {
     local id="" id_like=""
+    if [ "$(uname -s)" = Darwin ]; then
+        echo macos; return
+    fi
     if [ -r /etc/os-release ]; then
         id="$(. /etc/os-release && echo "${ID:-}")"
         id_like="$(. /etc/os-release && echo "${ID_LIKE:-}")"
@@ -59,7 +63,7 @@ OS_DIR="$DOTFILES/scripts/$OS"
 
 if (( ! LINK_ONLY )); then
     if [ "$OS" = unsupported ]; then
-        echo "Unsupported distribution. Supported: Ubuntu/Debian and Arch Linux." >&2
+        echo "Unsupported OS. Supported: Ubuntu/Debian, Arch Linux, and macOS." >&2
         echo "Use --link-only to link the configs without installing packages." >&2
         exit 1
     fi
@@ -96,7 +100,12 @@ if (( SKIP_SHELL )); then
 elif ! zsh_path="$(command -v zsh)"; then
     echo "zsh is not installed; cannot set it as the login shell." >&2
 else
-    passwd_shell="$(getent passwd "$(id -un)" | cut -d: -f7)"
+    # macOS has no getent; its user database answers through dscl.
+    if [ "$OS" = macos ]; then
+        passwd_shell="$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')"
+    else
+        passwd_shell="$(getent passwd "$(id -un)" | cut -d: -f7)"
+    fi
     if [ "$passwd_shell" = "$zsh_path" ]; then
         echo "Login shell is already $zsh_path."
     else

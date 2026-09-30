@@ -1,0 +1,38 @@
+# DevOps toolchain on macOS. Installed by install-tools.sh with `brew bundle`.
+# Mirrors scripts/ubuntu/install-tools.sh, minus what is not used on the Mac
+# (openvpn3, Go, JDK, DB clients).
+
+# IaC: tenv installs and switches terraform/terragrunt versions, as on Ubuntu.
+# (Homebrew core's own terraform formula is frozen at 1.5.7.)
+brew "tenv"
+
+# Kubernetes
+brew "kubernetes-cli"           # kubectl
+brew "helm"
+brew "eksctl"
+brew "argocd"
+
+# Cloud CLIs
+brew "awscli"
+brew "azure-cli"
+cask "gcloud-cli"
+
+# Containers: colima runs the Docker engine in a small Linux VM (free, open
+# source). docker/buildx/compose are the CLIs that talk to it.
+brew "colima"
+brew "docker"
+brew "docker-buildx"
+brew "docker-compose"
+
+# Node through nvm (Node itself is installed by install-tools.sh)
+brew "nvm"
+
+# Utilities
+brew "jq"
+brew "yq"
+brew "ripgrep"
+brew "tree"
+brew "htop"
+brew "wget"
+brew "pipx"
+brew "pre-commit"

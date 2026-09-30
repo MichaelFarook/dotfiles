@@ -1,3 +1,9 @@
+# macOS: login shells (every Ghostty window) run /etc/zprofile after .zshenv,
+# and its path_helper moves every PATH entry not in /etc/paths to the end,
+# behind /usr/bin. Re-apply the .zshenv PATH so Homebrew, the GNU tools and
+# ~/.local/bin win again. On Linux this re-run changes nothing.
+(( $+functions[_dotfiles_path] )) && _dotfiles_path
+
 setopt AUTO_PARAM_SLASH
 setopt CASE_GLOB
 autoload -U compinit; compinit
@@ -42,7 +48,8 @@ fi
 
 
 # Colors
-if [ -x /usr/bin/dircolors ]; then
+# GNU dircolors: /usr/bin on Linux, Homebrew coreutils' gnubin on macOS.
+if (( $+commands[dircolors] )); then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
     alias ls='ls --color=auto'
     #alias dir='dir --color=auto'
@@ -58,6 +65,8 @@ if [ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
     source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 elif [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
     source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+elif [ -n "${HOMEBREW_PREFIX:-}" ] && [ -f "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
+    source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
@@ -66,11 +75,12 @@ fi
 # and pass options (e.g. `--min-height 20+`) the system fzf cannot parse,
 # breaking Ctrl+R. Prepend the install dir so the binary matches its scripts.
 if [ -d ~/.fzf/bin ]; then
-    export PATH="$HOME/.fzf/bin:${PATH}"
+    path=("$HOME/.fzf/bin" $path)   # array form, so typeset -U drops the duplicate
 fi
 
 # nvm: Ubuntu installs the script into NVM_DIR itself; the Arch nvm package
-# installs it to /usr/share/nvm. Node versions live in NVM_DIR on both.
+# installs it to /usr/share/nvm, the Homebrew formula under its prefix. Node
+# versions live in NVM_DIR on all three.
 export NVM_DIR="$HOME/.config/nvm"
 if [ -s "$NVM_DIR/nvm.sh" ]; then
     \. "$NVM_DIR/nvm.sh"
@@ -78,4 +88,7 @@ if [ -s "$NVM_DIR/nvm.sh" ]; then
 elif [ -s /usr/share/nvm/nvm.sh ]; then
     \. /usr/share/nvm/nvm.sh
     [ -s /usr/share/nvm/bash_completion ] && \. /usr/share/nvm/bash_completion
+elif [ -n "${HOMEBREW_PREFIX:-}" ] && [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ]; then
+    \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+    [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
 fi

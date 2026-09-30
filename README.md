@@ -4,11 +4,12 @@ This repository contains my personal dotfiles configuration for:
 - **Neovim** - Editor configuration
 - **Zsh** - Shell configuration with custom prompt
 - **Tmux** - Terminal multiplexer
-- **Alacritty** - Terminal emulator
+- **Alacritty** - Terminal emulator (Linux)
+- **Ghostty** - Terminal emulator (macOS)
 
 ## Quick Start
 
-Works on Ubuntu/Debian and Arch Linux. `install.sh` reads `/etc/os-release` and picks the matching scripts, so the commands are the same on both:
+Works on Ubuntu/Debian, Arch Linux and macOS. `install.sh` detects the OS (`uname`, then `/etc/os-release`) and picks the matching scripts, so the commands are the same everywhere:
 
 ```bash
 git clone <your-repo-url> ~/dotfiles
@@ -18,33 +19,46 @@ cd ~/dotfiles
 
 On Arch, run it as your normal user (not root). The AUR step needs [paru](https://github.com/Morganamilo/paru); without it the script skips the AUR packages and says so.
 
+On macOS, install the Xcode command line tools and [Homebrew](https://brew.sh) first. The script does not install Homebrew for you, because its installer is a remote script that runs with sudo:
+
+```bash
+xcode-select --install
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
 ## Layout
 
 ```text
 dotfiles/
 ├── install.sh                   # main entry point: detects the OS, runs the steps below
 ├── scripts/
-│   ├── link.sh                  # symlinks configs, installs nvim + tmux plugins (both OSes)
-│   ├── doctor.sh                # read-only verification (both OSes)
+│   ├── link.sh                  # symlinks configs, installs nvim + tmux plugins (every OS)
+│   ├── doctor.sh                # read-only verification (every OS)
 │   ├── ubuntu/
 │   │   ├── install-dependencies.sh
 │   │   └── install-tools.sh
-│   └── arch/
+│   ├── arch/
+│   │   ├── install-dependencies.sh
+│   │   ├── install-tools.sh
+│   │   ├── packages.txt         # pacman: what the dotfiles need
+│   │   ├── tools.txt            # pacman: DevOps toolchain
+│   │   └── aur.txt              # paru: toolchain packages only in the AUR
+│   └── macos/
 │       ├── install-dependencies.sh
 │       ├── install-tools.sh
-│       ├── packages.txt         # pacman: what the dotfiles need
-│       ├── tools.txt            # pacman: DevOps toolchain
-│       └── aur.txt              # paru: toolchain packages only in the AUR
-├── zsh/  nvim/  tmux/  alacritty/
+│       ├── Brewfile             # brew bundle: what the dotfiles need
+│       └── Brewfile.tools       # brew bundle: DevOps toolchain
+├── zsh/  nvim/  tmux/  alacritty/  ghostty/
 ```
 
-On Arch, adding or removing a package means editing one line in a `.txt` list. The configs themselves are the same on both systems.
+On Arch and macOS, adding or removing a package means editing one line in a list (`.txt` or `Brewfile`). The configs themselves are shared; only the terminal differs (Alacritty on Linux, Ghostty on macOS).
 
 ## What install.sh does
 
 1. `scripts/<os>/install-dependencies.sh`: packages the dotfiles need (zsh, neovim, tmux, Alacritty, the JetBrainsMono Nerd Font, zsh-syntax-highlighting, and fzf from Git).
    - Ubuntu: apt, plus Alacritty from the classic snap and the Nerd Font downloaded from GitHub, because the apt builds are too old or missing.
    - Arch: `pacman -Syu --needed` with `scripts/arch/packages.txt`. The official packages are current, so no workarounds.
+   - macOS: `brew bundle` with `scripts/macos/Brewfile`, which also installs the GNU userland (coreutils, sed, grep, findutils). The script then adds the `tmux-256color` terminfo entry, which macOS lacks, and a Neovim Python venv with pynvim.
 2. `scripts/<os>/install-tools.sh`: the DevOps toolchain, only with `--with-tools`. See [DevOps toolchain](#devops-toolchain).
 3. `scripts/link.sh`: symlinks the configs into `~/.config`, installs vim-plug and the Neovim plugins, registers Neovim's remote plugins (deoplete), and installs TPM and the tmux plugins.
 4. Sets zsh as the default login shell.
@@ -58,24 +72,25 @@ Options:
 - `./install.sh --link-only`: only relink configs and plugins, install no packages. Use it after pulling changes.
 - `./install.sh --help`: usage.
 
-The scripts are idempotent and safe to re-run. They use `sudo` and may prompt for your password. On Arch, pacman lists what it will install and asks before it proceeds.
+The scripts are idempotent and safe to re-run. They use `sudo` and may prompt for your password. On Arch, pacman lists what it will install and asks before it proceeds. On macOS the scripts run on the system bash 3.2.
 
 ## DevOps toolchain
 
-| Tool | Ubuntu (`scripts/ubuntu/install-tools.sh`) | Arch (`scripts/arch/tools.txt`, `aur.txt`) |
-|---|---|---|
-| Terraform, Terragrunt | `tenv` (.deb), latest versions | official `terraform`, `terragrunt` packages |
-| Docker, buildx, compose | Docker's apt repository | official packages; the script enables `docker.service` |
-| kubectl, Helm, eksctl, Argo CD, yq | release binaries | official packages (`go-yq` for yq) |
-| AWS CLI v2, Azure CLI | vendor installers | official `aws-cli-v2`, `azure-cli` |
-| gcloud | Google's apt repository | AUR `google-cloud-cli` |
-| openvpn3 | OpenVPN's apt repository | AUR `openvpn3` |
-| Node | `nvm` (installer script), Node 22 | official `nvm` package, Node 22 |
-| Go, Python, pipx, pre-commit, JDK, psql, redis-cli | apt / pipx | official packages (`valkey` provides `redis-cli`) |
+| Tool | Ubuntu (`scripts/ubuntu/install-tools.sh`) | Arch (`scripts/arch/tools.txt`, `aur.txt`) | macOS (`scripts/macos/Brewfile.tools`) |
+|---|---|---|---|
+| Terraform, Terragrunt | `tenv` (.deb), latest versions | official `terraform`, `terragrunt` packages | `tenv`, latest versions |
+| Docker, buildx, compose | Docker's apt repository | official packages; the script enables `docker.service` | `colima` (engine in a small VM) + docker CLIs; the script registers the buildx/compose plugins |
+| kubectl, Helm, eksctl, Argo CD, yq | release binaries | official packages (`go-yq` for yq) | brew formulae |
+| AWS CLI v2, Azure CLI | vendor installers | official `aws-cli-v2`, `azure-cli` | `awscli`, `azure-cli` |
+| gcloud | Google's apt repository | AUR `google-cloud-cli` | cask `gcloud-cli` |
+| openvpn3 | OpenVPN's apt repository | AUR `openvpn3` | not installed |
+| Node | `nvm` (installer script), Node 22 | official `nvm` package, Node 22 | `nvm` formula, Node 22 |
+| Go, JDK, psql, redis-cli | apt | official packages (`valkey` provides `redis-cli`) | not installed |
+| Python, pipx, pre-commit | apt / pipx | official packages | brew formulae |
 
-Both scripts accept `--list` to print what they would install.
+Every install-tools script accepts `--list` to print what it would install.
 
-On Arch, paru shows each AUR package's PKGBUILD before building it. Read it: anyone can upload to the AUR. Membership in the `docker` group, which both scripts grant, is root-equivalent.
+On Arch, paru shows each AUR package's PKGBUILD before building it. Read it: anyone can upload to the AUR. Membership in the `docker` group, which the Linux scripts grant, is root-equivalent. On macOS, start the engine with `colima start` (or `brew services start colima` to start it at login).
 
 ## Verifying a Machine
 
@@ -83,7 +98,7 @@ On Arch, paru shows each AUR package's PKGBUILD before building it. Read it: any
 scripts/doctor.sh
 ```
 
-`doctor.sh` is read-only, uses no `sudo`, and exits non-zero when a check fails. It compares what this repository configures against what the machine actually runs: symlinks resolving into the clone, the login shell, the Alacritty build and its pinned shell, the configured font, terminfo entries, and whether the aliases really load in an interactive zsh. Its fix hints name `apt` or `pacman` to match the machine.
+`doctor.sh` is read-only, uses no `sudo`, and exits non-zero when a check fails. It compares what this repository configures against what the machine actually runs: symlinks resolving into the clone, the login shell, the terminal (Alacritty on Linux, Ghostty on macOS) and its pinned shell, the configured font, terminfo entries, and whether the aliases really load in an interactive zsh. Its fix hints name `apt`, `pacman` or the macOS script to match the machine.
 
 Every check exists because the corresponding failure is silent. Fontconfig substitutes a missing font family without any diagnostic, a stale `$SHELL` is inherited from the desktop session rather than read from `/etc/passwd`, and a missing terminfo entry is quietly downgraded. None of them print a warning, so the terminal simply looks unconfigured with no indication of why. Run it whenever a machine misbehaves, and after any install.
 
@@ -94,6 +109,7 @@ The following steps are not scripted and remain manual:
 - **Re-login:** log out and back in (or reboot) so the default-shell change and the `docker` group take effect. A desktop session captures `$SHELL` once, at login, and keeps exporting the old value until the next full logout, so GUI-launched programs continue to see the previous shell no matter what `/etc/passwd` says. Alacritty and tmux are unaffected — both pin zsh in their own config — and `.zshenv` repairs `$SHELL` for anything started from a zsh.
 - **Client aliases:** recreate machine-local aliases in `~/.config/zsh/aliases.local` (AWS profiles, cluster contexts, role ARNs). This file is never committed — see Customization.
 - **Cloud authentication:** `aws configure`, `az login`, `gcloud init` as needed.
+- **Ghostty on macOS:** Homebrew disabled the Alacritty cask on 2026-09-01 because the app is not notarized, so macOS uses Ghostty (`ghostty/config` mirrors the Alacritty font, colours, padding and shell pin). Option works as Alt, and both Cmd+C/V and Ctrl+Shift+C/V copy and paste.
 - **Alacritty on Ubuntu:** installed from the classic snap (`sudo snap install alacritty --classic`), because the 0.17.x series the config targets is newer than the apt and PPA builds. On a machine without `snapd`, the script prints a warning and you install a release binary manually. On Arch the official package is current.
 
 If the tmux or Neovim plugins did not install automatically (for example, if the tools were absent at install time), install them manually:
@@ -184,7 +200,8 @@ If the dump shows defaults instead, the file is not being read: confirm `~/.conf
 
 - All paths use `$DOTFILES` variable (defaults to `~/dotfiles`)
 - XDG Base Directory specification is followed where possible
-- Configuration is the same on Ubuntu/Debian and Arch; only the package scripts differ
+- Configuration is the same on Ubuntu/Debian, Arch and macOS; only the package scripts and the terminal differ
+- On macOS, login shells run `/etc/zprofile`, whose `path_helper` moves Homebrew and the GNU tools behind `/usr/bin`. `.zshrc` re-applies the `.zshenv` PATH to undo that
 - Missing dependencies are handled gracefully (scripts won't fail)
 
 ## Customization

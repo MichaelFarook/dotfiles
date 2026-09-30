@@ -42,8 +42,14 @@ let transparent_background = 0
 
 set encoding=utf-8
 
-" Figure out the system Python for Neovim.
-let g:python3_host_prog=substitute(system("command -v python3"), "\n", '', 'g')
+" Figure out the Python for Neovim. Prefer the dedicated venv with pynvim
+" (created on macOS by scripts/macos/install-dependencies.sh, where Homebrew's
+" Python refuses pip installs), else the system python3.
+if executable(expand('~/.local/share/nvim/venv/bin/python3'))
+    let g:python3_host_prog = expand('~/.local/share/nvim/venv/bin/python3')
+else
+    let g:python3_host_prog=substitute(system("command -v python3"), "\n", '', 'g')
+endif
 
 " ============================================================================
 " Vim-plug initialization
