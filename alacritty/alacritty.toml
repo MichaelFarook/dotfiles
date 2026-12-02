@@ -7,27 +7,54 @@
 padding = { x = 6, y = 6 }
 dynamic_title = true
 
+# ---------- Shell ----------
+# Pin zsh explicitly, exactly as tmux.conf pins default-shell.
+#
+# Alacritty resolves the shell as $SHELL first, and only falls back to the
+# /etc/passwd entry when $SHELL is unset. $SHELL is inherited from whatever
+# launched the window, which for a GNOME/Wayland session is `systemd --user` —
+# and that environment is captured once, at login. A `chsh -s /usr/bin/zsh` run
+# afterwards updates /etc/passwd but not the running session, so every Alacritty
+# window opened from it kept starting bash (and therefore loaded no zsh config
+# and no aliases) while tmux still opened zsh, because tmux.conf pins its shell.
+# Pinning here removes the dependency on session state and on a re-login.
+#
+# Unqualified on purpose: Alacritty spawns the program with execvp semantics, so
+# this resolves through PATH and stays correct where zsh is not in /usr/bin.
+[terminal.shell]
+program = "zsh"
+
 # ---------- Font ----------
+# The Nerd Font build, not plain "JetBrains Mono". The zsh prompt
+# (zsh/external/prompt_purification_setup), the tmux status line and vim-airline
+# all draw Powerline separators and Nerd glyphs from the private use area, which
+# the unpatched family does not contain. The "Mono" variant keeps every glyph
+# single-cell so the terminal grid stays aligned.
+#
+# When this family is absent fontconfig substitutes DejaVu Sans Mono silently —
+# no warning, no error — which is what made a correctly loaded config look as
+# though it had never been applied. install-dependencies.sh installs the font
+# and verifies it.
 [font]
 size = 11
 
 [font.normal]
-family = "JetBrains Mono"
+family = "JetBrainsMono Nerd Font Mono"
 
 [font.bold]
-family = "JetBrains Mono"
+family = "JetBrainsMono Nerd Font Mono"
 style = "Bold"
 
 [font.italic]
-family = "JetBrains Mono"
+family = "JetBrainsMono Nerd Font Mono"
 style = "Italic"
 
 [font.bold_italic]
-family = "JetBrains Mono"
+family = "JetBrainsMono Nerd Font Mono"
 style = "Bold Italic"
 
 # ---------- Clipboard ----------
-# Copy selection automatically to system clipboard (X11)
+# Copy selection automatically to the system clipboard
 [selection]
 save_to_clipboard = true
 
@@ -38,7 +65,7 @@ bindings = [
   { key = "V", mods = "Control|Shift", action = "Paste" }
 ]
 
-# ---------- Colors (from your URxvt theme) ----------
+# ---------- Colors ----------
 [colors.primary]
 background = "#141c21"
 foreground = "#93a1a1"

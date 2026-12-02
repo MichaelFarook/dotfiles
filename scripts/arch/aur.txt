@@ -1,0 +1,7 @@
+# AUR packages, built with paru by install-tools.sh. Anyone can upload to the
+# AUR, so paru shows each PKGBUILD for review and waits for confirmation before
+# building. Keep this list short: prefer tools.txt whenever a package exists
+# in the official repos.
+
+google-cloud-cli
+openvpn3

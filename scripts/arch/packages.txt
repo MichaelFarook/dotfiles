@@ -1,0 +1,20 @@
+# Packages the dotfiles themselves need on Arch Linux (official repos only).
+# One package per line; '#' starts a comment. Read by install-dependencies.sh.
+#
+# fzf is deliberately absent: it is installed from Git into ~/.fzf, the same
+# as on Ubuntu, because .zshrc loads ~/.fzf.zsh and the nvim fzf plugin uses
+# that directory.
+
+zsh
+zsh-syntax-highlighting
+neovim
+python-pynvim            # Python host for deoplete (nvim remote plugin)
+tmux
+alacritty
+ttf-jetbrains-mono-nerd  # the font family alacritty.toml names
+fontconfig
+ncurses                  # 'alacritty' and 'tmux-256color' terminfo entries
+wl-clipboard             # wl-copy/wl-paste for Wayland
+git
+curl
+unzip

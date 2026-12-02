@@ -1,0 +1,50 @@
+# Ghostty — the macOS terminal. Mirrors alacritty/alacritty.toml (Linux):
+# same font, colours, padding, shell pin, and copy/paste bindings.
+# Linked to ~/.config/ghostty/config by scripts/link.sh.
+
+# Pin the shell, for the same reason as alacritty.toml and tmux.conf: a stale
+# $SHELL from the login session must not decide which shell a window opens.
+command = /bin/zsh
+
+font-family = "JetBrainsMono Nerd Font Mono"
+# 14 on a Retina display is about the size of 11 on the Linux laptops.
+font-size = 14
+
+window-padding-x = 6
+window-padding-y = 6
+
+# Option acts as Alt/Meta (zsh, tmux and nvim Alt bindings) instead of typing
+# special characters such as å or ∫.
+macos-option-as-alt = true
+
+# Copy the selection to the clipboard, as save_to_clipboard does in Alacritty.
+copy-on-select = clipboard
+# Allow programs (tmux set-clipboard, nvim) to write the clipboard via OSC 52.
+clipboard-write = allow
+
+# Cmd+C / Cmd+V work by default; keep the Linux bindings as well.
+keybind = ctrl+shift+c=copy_to_clipboard
+keybind = ctrl+shift+v=paste_from_clipboard
+
+# Colours
+background = 141c21
+foreground = 93a1a1
+cursor-color = afbfbf
+cursor-text = 141c21
+
+palette = 0=#263640
+palette = 1=#d12f2c
+palette = 2=#819400
+palette = 3=#b08500
+palette = 4=#2587cc
+palette = 5=#696ebf
+palette = 6=#289c93
+palette = 7=#bfbaac
+palette = 8=#4a697d
+palette = 9=#fa3935
+palette = 10=#a4bd00
+palette = 11=#d9a400
+palette = 12=#2ca2f5
+palette = 13=#8086e8
+palette = 14=#33c5ba
+palette = 15=#fdf6e3
