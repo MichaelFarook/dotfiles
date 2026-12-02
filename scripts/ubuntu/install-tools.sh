@@ -282,21 +282,6 @@ else
 fi
 
 # ----------------------------------------------------------------------------
-log "OpenVPN 3 (official repo)"
-# ----------------------------------------------------------------------------
-if have openvpn3; then skip "openvpn3"; else
-    run "openvpn3" bash -c '
-        sudo mkdir -p /etc/apt/keyrings
-        curl -fsSL https://packages.openvpn.net/packages-repo.gpg \
-          | sudo tee /etc/apt/keyrings/openvpn.asc >/dev/null
-        codename=$(. /etc/os-release && echo $VERSION_CODENAME)
-        echo "deb [signed-by=/etc/apt/keyrings/openvpn.asc] \
-https://packages.openvpn.net/openvpn3/debian $codename main" \
-          | sudo tee /etc/apt/sources.list.d/openvpn3.list >/dev/null
-        sudo apt update && sudo apt install -y openvpn3'
-fi
-
-# ----------------------------------------------------------------------------
 log "Alacritty (installed by install-dependencies.sh)"
 # ----------------------------------------------------------------------------
 # Alacritty is a dotfiles dependency and is installed from the classic snap by

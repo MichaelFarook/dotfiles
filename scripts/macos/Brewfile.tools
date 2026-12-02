@@ -1,6 +1,6 @@
 # DevOps toolchain on macOS. Installed by install-tools.sh with `brew bundle`.
 # Mirrors scripts/ubuntu/install-tools.sh, minus what is not used on the Mac
-# (openvpn3, Go, JDK, DB clients).
+# (Go, JDK, DB clients).
 
 # IaC: tenv installs and switches terraform/terragrunt versions, as on Ubuntu.
 # (Homebrew core's own terraform formula is frozen at 1.5.7.)

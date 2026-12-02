@@ -29,6 +29,22 @@ sudo apt install -y \
 # TERM=alacritty and downgrades to TERM=xterm-256color, losing the capabilities
 # (undercurl, styled underlines) that the entry describes.
 
+# Make sure every XDG user dir (Desktop, Documents, Pictures, ...) exists before
+# Alacritty runs. The snap's bin/desktop-launch wrapper, on every launch
+# (including `alacritty --version` below), checks those dirs. If any one is
+# missing it runs its "create links" step, which for each dir does
+# `rmdir $HOME/X; ln -s $REALHOME/X $HOME/X`. In a classic snap $HOME equals
+# $REALHOME, so every EMPTY user dir is replaced by a symlink to itself
+# (Desktop -> /home/you/Desktop), and file managers show it as a broken link.
+# Non-empty dirs survive only because rmdir fails on them.
+if [ -f "$HOME/.config/user-dirs.dirs" ]; then
+    while IFS= read -r xdg_dir; do
+        [ -L "$xdg_dir" ] && [ "$(readlink "$xdg_dir")" = "$xdg_dir" ] && rm "$xdg_dir"
+        mkdir -p "$xdg_dir"
+    done < <(sed -n 's/^XDG_[A-Z]*_DIR="\(.*\)"$/\1/p' "$HOME/.config/user-dirs.dirs" \
+             | sed "s#\$HOME#$HOME#")
+fi
+
 # Alacritty — the config in alacritty/alacritty.toml targets 0.17.x, which is
 # newer than the apt/PPA builds, so install the classic snap. Kept here (not in
 # install-tools.sh) because the terminal is a dotfiles dependency, not part of

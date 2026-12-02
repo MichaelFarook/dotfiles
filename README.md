@@ -83,7 +83,6 @@ The scripts are idempotent and safe to re-run. They use `sudo` and may prompt fo
 | kubectl, Helm, eksctl, Argo CD, yq | release binaries | official packages (`go-yq` for yq) | brew formulae |
 | AWS CLI v2, Azure CLI | vendor installers | official `aws-cli-v2`, `azure-cli` | `awscli`, `azure-cli` |
 | gcloud | Google's apt repository | AUR `google-cloud-cli` | cask `gcloud-cli` |
-| openvpn3 | OpenVPN's apt repository | AUR `openvpn3` | not installed |
 | Node | `nvm` (installer script), Node 22 | official `nvm` package, Node 22 | `nvm` formula, Node 22 |
 | Go, JDK, psql, redis-cli | apt | official packages (`valkey` provides `redis-cli`) | not installed |
 | Python, pipx, pre-commit | apt / pipx | official packages | brew formulae |
